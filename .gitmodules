@@ -1,0 +1,3 @@
+[submodule "ParseEngine"]
+	path = ParseEngine
+	url = https://github.com/Manjen1218/ParseEngine.git
