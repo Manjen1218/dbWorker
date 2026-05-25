@@ -1,0 +1,75 @@
+-- TO check the worker_monitor.py --
+
+# ==========================
+# worker / parse engine issues - 2025/5/24
+# ==========================
+
+1. db schema live update
+   - extra low priority issue : primary key for the pold schema / new schema 
+
+2. parse engine can only write with 1 table for each json setting
+
+3. some new tables (json rule / parse engine ?)
+   - k2v5_jrd03r(DB) -> assembly_data
+     wo(varchar(40)),cardtype,board_label,fwver,tpver,tbeg,mccid(text)
+   - k2v5_jrd03r(DB) -> wo_list
+     wo(varchar(40)),sn
+
+4. branch define
+   - dev
+   - prod
+
+* 5. different parser rule for the same test station * 
+
+# ==========================
+# Log / db issue - 2025/05/08
+# ==========================
+
+0. below sku should parse the pdlp test station
+   - k2v5-yrk10
+   - k2v6-*
+
+1. parse the ErrorID for each sku (done)
+   # ErrorId:  SYS
+
+2. for k2x-n family , the 'WO' will always null (solve and done)
+
+3. add extra field : mcc_status for each skus (implement later)
+   0 : default value , in this status , not import the mcc feature to production
+   1 : upload the log to mcc PASS
+   2 : upload the log to mcc FAIL
+   3 : ping the MCC server FAIL   
+   
+4. add the (folder_date) field , for ex , (skip this monment)
+   /mnt/FTP_log/-APL/EN4VFNSN1-0217-APL_K2X-N_respin/PT/20250508/PASS , 
+   folder_date = 20250508 (datetime or str)
+
+5. *** All of detail information *** (done)
+   - for ex , testitem <==> temperature , or log <==> max temperature
+   - for ex , 12V / 12V_2 / 3V3 / 3V3_AUX detail sdr , or min / max sdr
+
+# ==========================
+# Log issue
+# ==========================
+
+1. The max length of WO larger than 20 ; set to 32. (done)
+2. The Riser SN may get fail in PDL-P.  (done)
+3. The Riser SN may have some garbge characters at the tail.  (done)
+4. there are many special case for N testing, we can skip for this...
+
+# ==========================
+# APP issues and Plan
+# ==========================
+
+1. The exception of parse engine
+   - it will not output the filename if parser fail  (done)
+
+2. Review all of the json setting  (done)
+
+3. worker plan
+  - drop all of data => drop_all_db.py 
+  - directly parse all of cap (not check exists in DB) => worker_once.py  (done)
+  - compare the folder and db to do the parser and insert => worker_difference.py  (done)
+  - parser / check the fail log utility => worker_debug.py
+  - worker daemon (monitor)=> woker_monitor.py
+  - db to simulate the real time => worker_simulate.py
